@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="ms" class="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#b7d8cc" />
+    <title>Finance Planner</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Tamil:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Terapkan tema & bahasa sebelum paparan pertama (elak kelipan) -->
+    <script>
+      (function () {
+        try {
+          var s =
+            (JSON.parse(localStorage.getItem("finance-planner-v1")) || {})
+              .settings || {};
+          var th = s.theme || "light";
+          if (th === "auto")
+            th =
+              window.matchMedia &&
+              matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark";
+          if (th === "light") document.documentElement.classList.add("light");
+          else
+            document
+              .querySelector('meta[name="theme-color"]')
+              .setAttribute("content", "#0a1411");
+          var L = { ms: "ms", en: "en", zh: "zh-CN", ta: "ta" };
+          if (L[s.lang]) document.documentElement.lang = L[s.lang];
+        } catch (e) {}
+      })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      const v = (n) => `rgb(var(--${n}) / <alpha-value>)`;
+      const SANS = [
+        "Manrope",
+        "Noto Sans SC",
+        "Noto Sans Tamil",
+        "system-ui",
+        "-apple-system",
+        "Segoe UI",
+        "Roboto",
+        "sans-serif",
+      ];
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              background: v("background"),
+              surface: v("background"),
+              "surface-container-lowest": v("sc-lowest"),
+              "surface-container-low": v("sc-low"),
+              "surface-container": v("sc"),
+              "surface-container-high": v("sc-high"),
+              "surface-container-highest": v("sc-highest"),
+              primary: v("primary"),
+              secondary: v("secondary"),
+              tertiary: v("tertiary"),
+              outline: v("outline"),
+              "outline-variant": v("outline-variant"),
+              "on-surface": v("on-surface"),
+              "on-surface-variant": v("on-surface-variant"),
+              error: v("error"),
+              coral: v("coral"),
+              hero: v("hero"),
+              "hero-fg": v("hero-fg"),
+              lime: v("lime"),
+              white: v("white"),
+              slate: {
+                100: v("slate-100"),
+                200: v("slate-200"),
+                300: v("slate-300"),
+                400: v("slate-400"),
+                500: v("slate-500"),
+                600: v("slate-600"),
+                950: v("slate-950"),
+              },
+              emerald: {
+                400: v("emerald-400"),
+                500: v("emerald-500"),
+                950: v("emerald-950"),
+              },
+              red: {
+                300: v("red-300"),
+                400: v("red-400"),
+                500: v("red-500"),
+                950: v("red-950"),
+              },
+              rose: { 400: v("rose-400"), 500: v("rose-500") },
+              teal: { 300: v("teal-300"), 400: v("teal-400") },
+              amber: { 400: v("amber-400") },
+              sky: { 400: v("sky-400") },
+              violet: { 400: v("violet-400") },
+            },
+            borderRadius: {
+              DEFAULT: "0.375rem",
+              lg: "0.625rem",
+              xl: "0.875rem",
+              "2xl": "1.25rem",
+              full: "9999px",
+            },
+            /* Satu fon sahaja (Inter). "mono" kekal sebagai nama kelas tetapi guna angka tabular, bukan fon kod. */
+            fontFamily: {
+              sans: SANS,
+              body: SANS,
+              display: SANS,
+              headline: SANS,
+              mono: SANS,
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      /* Warna dalam bentuk R G B supaya Tailwind boleh guna kelegapan (cth. bg-primary/20) */
+      :root {
+        color-scheme: dark;
+        --background: 9 18 15;
+        --bg-top: 18 56 46;
+        --sc-lowest: 7 14 12;
+        --sc-low: 14 26 22;
+        --sc: 18 32 27;
+        --sc-high: 27 45 38;
+        --sc-highest: 38 60 51;
+        --primary: 110 231 183;
+        --secondary: 96 165 250;
+        --tertiary: 78 222 163;
+        --outline: 38 60 51;
+        --outline-variant: 29 48 41;
+        --on-surface: 238 247 243;
+        --on-surface-variant: 148 170 160;
+        --error: 248 113 113;
+        --coral: 245 140 108;
+        --hero: 16 68 56;
+        --hero-fg: 255 255 255;
+        --lime: 182 243 107;
+        --white: 255 255 255;
+        --slate-100: 238 247 243;
+        --slate-200: 220 233 227;
+        --slate-300: 196 213 205;
+        --slate-400: 148 170 160;
+        --slate-500: 108 130 120;
+        --slate-600: 74 96 87;
+        --slate-950: 7 14 12;
+        --emerald-400: 52 211 153;
+        --emerald-500: 16 185 129;
+        --emerald-950: 2 44 34;
+        --red-300: 252 165 165;
+        --red-400: 248 113 113;
+        --red-500: 239 68 68;
+        --red-950: 69 10 10;
+        --rose-400: 251 113 133;
+        --rose-500: 244 63 94;
+        --teal-300: 94 234 212;
+        --teal-400: 45 212 191;
+        --amber-400: 251 191 36;
+        --sky-400: 56 189 248;
+        --violet-400: 167 139 250;
+      }
+      html.light {
+        color-scheme: light;
+        --background: 241 246 243;
+        --bg-top: 183 216 204;
+        --sc-lowest: 247 250 248;
+        --sc-low: 247 250 248;
+        --sc: 255 255 255;
+        --sc-high: 237 243 240;
+        --sc-highest: 226 234 230;
+        --primary: 15 90 68;
+        --secondary: 37 99 235;
+        --tertiary: 16 128 96;
+        --outline: 213 226 220;
+        --outline-variant: 226 235 230;
+        --on-surface: 11 46 36;
+        --on-surface-variant: 82 106 97;
+        --error: 211 47 47;
+        --coral: 217 83 56;
+        --hero: 15 78 62;
+        --hero-fg: 255 255 255;
+        --lime: 182 243 107;
+        --white: 11 46 36;
+        --slate-100: 20 52 42;
+        --slate-200: 40 70 58;
+        --slate-300: 63 95 84;
+        --slate-400: 90 111 102;
+        --slate-500: 112 132 124;
+        --slate-600: 150 168 160;
+        --slate-950: 255 255 255;
+        --emerald-400: 5 150 105;
+        --emerald-500: 4 120 87;
+        --emerald-950: 220 252 231;
+        --red-300: 185 28 28;
+        --red-400: 220 38 38;
+        --red-500: 185 28 28;
+        --red-950: 254 226 226;
+        --rose-400: 225 29 72;
+        --rose-500: 190 18 60;
+        --teal-300: 15 118 110;
+        --teal-400: 13 148 136;
+        --amber-400: 180 83 9;
+        --sky-400: 2 132 199;
+        --violet-400: 109 40 217;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: rgb(var(--background));
+        color: rgb(var(--on-surface));
+      }
+      body {
+        overscroll-behavior: none;
+        min-height: 100dvh;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+        font-feature-settings: "cv11", "ss03";
+      }
+      ::-webkit-scrollbar {
+        display: none;
+      }
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .pt-safe {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+      input {
+        color-scheme: inherit;
+      }
+      input:focus {
+        outline: none;
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 350,
+          "opsz" 24;
+      }
+
+      /* ===== Lapisan rupa "app sebenar" =====
+     Semua di sini mengatasi kelas lama supaya fail view tak perlu diubah. */
+
+      /* Angka: tabular (sejajar), bukan fon kod */
+      html .font-mono {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Huruf biasa, bukan HURUF BESAR + jarak lebar (ciri paling jelas "rupa AI") */
+      html .uppercase {
+        text-transform: none;
+      }
+      html [class*="tracking-wide"] {
+        letter-spacing: 0;
+      }
+
+      /* Teks kecil terlalu halus: naikkan sedikit supaya mudah dibaca di telefon */
+      html .text-\[9px\] {
+        font-size: 11px;
+      }
+      html .text-\[10px\] {
+        font-size: 11.5px;
+      }
+      html .text-\[11px\] {
+        font-size: 12px;
+      }
+
+      /* Buang kesan neon / glow / blob / denyutan */
+      html .blur-2xl,
+      html .blur-3xl {
+        display: none;
+      }
+      html .animate-pulse {
+        animation: none;
+      }
+      html [class*="shadow-[0_0"] {
+        box-shadow: none;
+      }
+      html .shadow-lg,
+      html .shadow-xl {
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+      }
+      html .bg-gradient-to-r {
+        background-image: none;
+        background-color: rgb(var(--primary));
+      }
+      html .bg-gradient-to-r.from-red-400 {
+        background-color: rgb(var(--red-400));
+      }
+
+      /* Maklum balas sentuhan & fokus papan kekunci */
+      html button:not(:disabled),
+      html [role="switch"] {
+        transition:
+          background-color 0.15s,
+          border-color 0.15s,
+          color 0.15s,
+          transform 0.1s;
+      }
+      html button:not(:disabled):active {
+        transform: scale(0.98);
+      }
+      html button:focus-visible,
+      html a:focus-visible {
+        outline: 2px solid rgb(var(--primary) / 0.55);
+        outline-offset: 2px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+
+      /* ===== Gaya fintech: latar mint, kad hijau gelap, nav pil terapung ===== */
+      html body {
+        background: linear-gradient(
+            180deg,
+            rgb(var(--bg-top)) 0,
+            rgb(var(--background)) 480px
+          )
+          no-repeat rgb(var(--background));
+      }
+      html header.fixed {
+        background-color: transparent;
+        border-bottom-color: transparent;
+      }
+      html .font-headline,
+      html .font-display {
+        letter-spacing: -0.01em;
+      }
+
+      /* ===== Laptop (>=1024px): halaman guna 2 lajur, bukan satu lajur sempit ===== */
+      html .bg-hero {
+        background-image: linear-gradient(135deg, #1c7a5c 0%, #0b3b2c 72%);
+      }
+      @media (min-width: 1024px) {
+        #page-planner:not(.hidden),
+        #page-belanjawan:not(.hidden) {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 1.25rem;
+          align-items: start;
+          max-width: 64rem;
+          margin-inline: 0;
+        }
+        #page-planner > :nth-child(1) {
+          grid-column: 1;
+          grid-row: 1;
+        }
+        #page-planner > :nth-child(2) {
+          grid-column: 1;
+          grid-row: 2;
+        }
+        #page-planner > :nth-child(3) {
+          grid-column: 2;
+          grid-row: 1 / span 2;
+        }
+        #page-belanjawan > :nth-child(2) {
+          grid-column: 1 / -1;
+          grid-row: 1;
+        }
+        #page-belanjawan > :nth-child(1) {
+          grid-column: 1;
+          grid-row: 2;
+        }
+        #page-belanjawan > :nth-child(4) {
+          grid-column: 1;
+          grid-row: 3;
+        }
+        #page-belanjawan > :nth-child(3) {
+          grid-column: 2;
+          grid-row: 2 / span 2;
+        }
+        #page-statistik:not(.hidden) {
+          display: block;
+          column-count: 2;
+          column-gap: 1.25rem;
+          max-width: 64rem;
+          margin-inline: 0;
+        }
+        #page-statistik > * {
+          break-inside: avoid;
+          margin-bottom: 1rem;
+        }
+        #page-statistik > :first-child {
+          column-span: all;
+        }
+        #page-tetapan {
+          margin-inline: 0;
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="bg-background font-sans text-on-surface antialiased selection:bg-primary/20 selection:text-primary"
+  >
+    <!-- Sidebar (desktop) -->
+    <aside
+      id="sidebar"
+      class="hidden lg:flex fixed inset-y-0 left-0 w-64 z-40 flex-col gap-6 p-4 bg-surface-container border-r border-outline/60"
+    ></aside>
+
+    <!-- Header -->
+    <header
+      class="fixed top-0 inset-x-0 lg:left-64 z-50 pt-safe bg-background/85 backdrop-blur-md border-b border-outline/50"
+    >
+      <div
+        class="h-14 px-4 lg:px-8 flex items-center justify-between max-w-lg lg:max-w-6xl mx-auto"
+      >
+        <div class="relative">
+          <button
+            id="monthBtn"
+            type="button"
+            class="h-9 px-2.5 rounded-lg flex items-center gap-1.5 bg-surface-container/80 border border-outline/70 hover:border-primary/50 text-on-surface transition-all active:scale-95"
+            aria-haspopup="dialog"
+          >
+            <span id="monthLabel" class="text-sm font-semibold"></span>
+            <span class="material-symbols-outlined text-[16px] text-primary"
+              >expand_more</span
+            >
+          </button>
+          <div
+            id="monthMenu"
+            class="hidden absolute left-0 top-11 w-64 bg-surface-container border border-outline rounded-lg shadow-2xl p-3"
+            role="dialog"
+          ></div>
+        </div>
+        <span
+          id="dayBadge"
+          class="hidden items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-widest font-semibold bg-primary/10 text-primary border border-primary/20"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span
+          ><span id="dayBadgeText"></span>
+        </span>
+      </div>
+    </header>
+
+    <div class="lg:pl-64">
+      <main
+        class="w-full max-w-lg lg:max-w-6xl mx-auto px-4 lg:px-8 pt-[4.75rem] pb-28 lg:pb-12"
+      >
+        <!-- ===== RINGKASAN (desktop) ===== -->
+        <div
+          id="page-overview"
+          data-page="overview"
+          class="hidden flex flex-col gap-4"
+        ></div>
+
+        <!-- ===== PERANCANG ===== -->
+        <div
+          id="page-planner"
+          data-page="planner"
+          class="flex flex-col gap-3.5 lg:max-w-3xl lg:mx-auto w-full"
+        >
+          <section id="balanceCard" class="flex flex-col gap-3.5"></section>
+
+          <section
+            class="flex flex-col bg-surface-container border border-outline/80 rounded-2xl p-4 shadow-xl gap-3.5"
+          >
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px] text-primary"
+                  >add_circle</span
+                >
+                <span
+                  data-i18n="form.title"
+                  class="font-mono text-[10px] tracking-widest text-on-surface-variant uppercase font-semibold"
+                ></span>
+              </div>
+              <label
+                class="font-mono text-[11px] text-slate-400 flex items-center gap-1 cursor-pointer"
+              >
+                <span class="material-symbols-outlined text-[13px]"
+                  >calendar_month</span
+                >
+                <input
+                  id="dateInput"
+                  type="date"
+                  data-i18n-aria="form.dateAria"
+                  class="bg-transparent font-mono text-[11px] text-slate-300 cursor-pointer"
+                />
+              </label>
+            </div>
+            <div
+              class="relative flex items-center bg-surface-container-lowest border border-outline rounded-lg px-3.5 py-2.5 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/40 transition-all"
+            >
+              <span
+                class="font-mono text-base font-semibold text-slate-400 mr-2"
+                >RM</span
+              >
+              <input
+                id="amountInput"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0.00"
+                data-i18n-aria="form.amountAria"
+                class="w-full bg-transparent font-mono text-2xl font-semibold text-white placeholder:text-slate-600 tracking-tight"
+              />
+            </div>
+            <input
+              id="noteInput"
+              type="text"
+              maxlength="60"
+              autocomplete="off"
+              data-i18n-ph="form.notePh"
+              data-i18n-aria="form.noteAria"
+              class="w-full bg-surface-container-lowest border border-outline rounded-lg px-3.5 py-2 text-sm text-white placeholder:text-slate-600 focus:border-primary"
+            />
+            <div class="flex flex-col gap-1.5">
+              <span
+                data-i18n="form.cat"
+                class="font-mono text-[10px] tracking-wider text-slate-400 uppercase font-medium"
+              ></span>
+              <div id="pills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <p
+              id="formErr"
+              class="font-mono text-[11px] text-error min-h-[14px]"
+              role="alert"
+            ></p>
+            <button
+              id="btnDeduct"
+              type="button"
+              class="w-full h-12 bg-primary hover:bg-emerald-400 text-slate-950 rounded-lg flex items-center justify-center gap-1.5 transition-all active:scale-[0.99]"
+            >
+              <span class="material-symbols-outlined text-[18px] font-bold"
+                >edit_note</span
+              >
+              <span
+                data-i18n="form.record"
+                class="text-sm font-semibold"
+              ></span>
+            </button>
+          </section>
+
+          <section
+            class="flex flex-col bg-surface-container border border-outline/80 rounded-2xl p-4 shadow-xl gap-3"
+          >
+            <div
+              class="flex items-center justify-between border-b border-outline/40 pb-2.5"
+            >
+              <div class="flex items-center gap-2">
+                <span
+                  class="material-symbols-outlined text-[16px] text-slate-400"
+                  >receipt_long</span
+                >
+                <h3
+                  data-i18n="tx.title"
+                  class="font-display text-sm font-semibold text-white tracking-tight"
+                ></h3>
+              </div>
+              <span
+                id="recordCount"
+                class="font-mono text-[10px] tracking-wider font-semibold text-slate-400 bg-surface-container-high/70 border border-outline/60 px-2 py-0.5 rounded-full uppercase"
+              ></span>
+            </div>
+            <div
+              id="txList"
+              class="flex flex-col divide-y divide-outline/30"
+            ></div>
+          </section>
+        </div>
+
+        <!-- ===== BELANJAWAN ===== -->
+        <div
+          id="page-belanjawan"
+          data-page="belanjawan"
+          class="hidden flex flex-col gap-4 lg:max-w-3xl lg:mx-auto w-full"
+        ></div>
+
+        <!-- ===== STATISTIK ===== -->
+        <div
+          id="page-statistik"
+          data-page="statistik"
+          class="hidden flex flex-col gap-4 lg:max-w-3xl lg:mx-auto w-full"
+        ></div>
+
+        <!-- ===== TETAPAN ===== -->
+        <div
+          id="page-tetapan"
+          data-page="tetapan"
+          class="hidden flex flex-col gap-6 lg:max-w-3xl lg:mx-auto w-full"
+        >
+          <section>
+            <div class="px-1 mb-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span
+                  class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"
+                ></span>
+                <span
+                  data-i18n="set.fin"
+                  class="font-mono text-[11px] font-semibold text-on-surface-variant tracking-wider uppercase"
+                ></span>
+              </div>
+            </div>
+            <div
+              class="bg-surface-container-high/60 rounded-xl border border-outline-variant shadow-lg overflow-hidden flex flex-col divide-y divide-outline-variant/40"
+            >
+              <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 shrink-0 rounded-lg bg-surface-container-low border border-outline-variant/80 flex items-center justify-center text-primary"
+                  >
+                    <span class="material-symbols-outlined text-[18px]"
+                      >payments</span
+                    >
+                  </div>
+                  <div class="flex flex-col">
+                    <span
+                      data-i18n="set.currency"
+                      class="font-headline text-sm font-medium"
+                    ></span
+                    ><span
+                      data-i18n="set.currencySub"
+                      class="text-xs text-on-surface-variant"
+                    ></span>
+                  </div>
+                </div>
+                <span
+                  class="font-mono text-xs font-semibold text-primary px-2 py-0.5 rounded bg-primary/10 border border-primary/20 whitespace-nowrap"
+                  >RM (MYR)</span
+                >
+              </div>
+              <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 shrink-0 rounded-lg bg-surface-container-low border border-outline-variant/80 flex items-center justify-center text-primary"
+                  >
+                    <span class="material-symbols-outlined text-[18px]"
+                      >calendar_month</span
+                    >
+                  </div>
+                  <div class="flex flex-col">
+                    <span
+                      data-i18n="set.cycle"
+                      class="font-headline text-sm font-medium"
+                    ></span
+                    ><span
+                      data-i18n="set.cycleSub"
+                      class="text-xs text-on-surface-variant"
+                    ></span>
+                  </div>
+                </div>
+                <span
+                  data-i18n="set.cycleVal"
+                  class="font-mono text-xs font-medium text-slate-300 whitespace-nowrap"
+                ></span>
+              </div>
+              <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 shrink-0 rounded-lg bg-surface-container-low border border-outline-variant/80 flex items-center justify-center text-primary"
+                  >
+                    <span class="material-symbols-outlined text-[18px]"
+                      >notifications_active</span
+                    >
+                  </div>
+                  <div class="flex flex-col">
+                    <span
+                      data-i18n="set.alert"
+                      class="font-headline text-sm font-medium"
+                    ></span
+                    ><span
+                      data-i18n="set.alertSub"
+                      class="text-xs text-on-surface-variant"
+                    ></span>
+                  </div>
+                </div>
+                <button
+                  id="toggleAlert"
+                  type="button"
+                  role="switch"
+                  aria-checked="true"
+                  class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full p-0.5 shadow-inner transition-colors duration-200"
+                >
+                  <span data-i18n="set.alertAria" class="sr-only"></span>
+                  <span
+                    id="knobAlert"
+                    class="pointer-events-none inline-block h-5 w-5 rounded-full bg-background shadow-md transition duration-200"
+                  ></span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <div class="px-1 mb-2.5 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[14px] text-primary"
+                >palette</span
+              >
+              <span
+                data-i18n="set.appearance"
+                class="font-mono text-[11px] font-semibold text-on-surface-variant tracking-wider uppercase"
+              ></span>
+            </div>
+            <div
+              class="bg-surface-container-high/60 rounded-xl border border-outline-variant shadow-lg overflow-hidden flex flex-col divide-y divide-outline-variant/40"
+            >
+              <div class="px-4 py-3.5 flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 shrink-0 rounded-lg bg-surface-container-low border border-outline-variant/80 flex items-center justify-center text-primary"
+                  >
+                    <span class="material-symbols-outlined text-[18px]"
+                      >contrast</span
+                    >
+                  </div>
+                  <div class="flex flex-col">
+                    <span
+                      data-i18n="set.theme"
+                      class="font-headline text-sm font-medium"
+                    ></span
+                    ><span
+                      data-i18n="set.themeSub"
+                      class="text-xs text-on-surface-variant"
+                    ></span>
+                  </div>
+                </div>
+                <div
+                  id="themeBtns"
+                  class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-surface-container-lowest border border-outline-variant/80"
+                ></div>
+              </div>
+              <div class="px-4 py-3.5 flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 shrink-0 rounded-lg bg-surface-container-low border border-outline-variant/80 flex items-center justify-center text-primary"
+                  >
+                    <span class="material-symbols-outlined text-[18px]"
+                      >language</span
+                    >
+                  </div>
+                  <div class="flex flex-col">
+                    <span
+                      data-i18n="set.language"
+                      class="font-headline text-sm font-medium"
+                    ></span
+                    ><span
+                      data-i18n="set.languageSub"
+                      class="text-xs text-on-surface-variant"
+                    ></span>
+                  </div>
+                </div>
+                <div
+                  id="langBtns"
+                  class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-surface-container-lowest border border-outline-variant/80"
+                ></div>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <div class="px-1 mb-2.5 flex items-center justify-between">
+              <span
+                data-i18n="set.data"
+                class="font-mono text-[11px] font-semibold text-on-surface-variant tracking-wider uppercase"
+              ></span>
+              <div
+                class="flex items-center gap-1 text-[10px] font-mono text-on-surface-variant uppercase tracking-wider"
+              >
+                <span class="material-symbols-outlined text-[12px] text-primary"
+                  >smartphone</span
+                ><span data-i18n="set.onDevice"></span>
+              </div>
+            </div>
+            <div
+              class="bg-surface-container-high/60 rounded-xl border border-outline-variant shadow-lg overflow-hidden flex flex-col divide-y divide-outline-variant/40"
+            >
+              <button
+                id="btnExport"
+                type="button"
+                class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-surface-container transition-colors"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 rounded-lg bg-surface-container-low border border-outline-variant/80 flex items-center justify-center text-primary"
+                  >
+                    <span class="material-symbols-outlined text-[18px]"
+                      >download</span
+                    >
+                  </div>
+                  <div class="flex flex-col">
+                    <span
+                      data-i18n="set.export"
+                      class="font-headline text-sm font-medium"
+                    ></span
+                    ><span
+                      data-i18n="set.exportSub"
+                      class="text-xs text-on-surface-variant"
+                    ></span>
+                  </div>
+                </div>
+                <span
+                  class="material-symbols-outlined text-[18px] text-on-surface-variant"
+                  >chevron_right</span
+                >
+              </button>
+              <button
+                id="btnImport"
+                type="button"
+                class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-surface-container transition-colors"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 rounded-lg bg-surface-container-low border border-outline-variant/80 flex items-center justify-center text-primary"
+                  >
+                    <span class="material-symbols-outlined text-[18px]"
+                      >upload</span
+                    >
+                  </div>
+                  <div class="flex flex-col">
+                    <span
+                      data-i18n="set.import"
+                      class="font-headline text-sm font-medium"
+                    ></span
+                    ><span
+                      data-i18n="set.importSub"
+                      class="text-xs text-on-surface-variant"
+                    ></span>
+                  </div>
+                </div>
+                <span
+                  class="material-symbols-outlined text-[18px] text-on-surface-variant"
+                  >chevron_right</span
+                >
+              </button>
+              <input
+                id="importFile"
+                type="file"
+                accept="application/json,.json"
+                class="hidden"
+              />
+              <button
+                id="btnDemo"
+                type="button"
+                class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-surface-container transition-colors"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 rounded-lg bg-surface-container-low border border-outline-variant/80 flex items-center justify-center text-primary"
+                  >
+                    <span class="material-symbols-outlined text-[18px]"
+                      >science</span
+                    >
+                  </div>
+                  <div class="flex flex-col">
+                    <span
+                      data-i18n="set.demo"
+                      class="font-headline text-sm font-medium"
+                    ></span
+                    ><span
+                      data-i18n="set.demoSub"
+                      class="text-xs text-on-surface-variant"
+                    ></span>
+                  </div>
+                </div>
+                <span
+                  class="material-symbols-outlined text-[18px] text-on-surface-variant"
+                  >chevron_right</span
+                >
+              </button>
+            </div>
+          </section>
+
+          <section class="flex flex-col gap-4">
+            <button
+              id="btnReset"
+              type="button"
+              class="w-full py-3 px-4 rounded-xl border border-red-500/25 bg-red-950/20 hover:bg-red-950/40 text-red-400 flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
+            >
+              <span class="material-symbols-outlined text-[18px]"
+                >delete_forever</span
+              >
+              <span
+                data-i18n="set.reset"
+                class="font-headline text-sm font-medium"
+              ></span>
+            </button>
+            <div class="flex flex-col items-center gap-1 py-2 text-center">
+              <span
+                class="font-mono text-[10px] text-on-surface-variant tracking-widest uppercase"
+                >Finance Planner v1.1.0</span
+              >
+              <span
+                data-i18n="set.footer"
+                class="text-[11px] text-slate-500"
+              ></span>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Toast -->
+    <div
+      id="toast"
+      class="fixed left-1/2 -translate-x-1/2 bottom-24 lg:bottom-8 z-[60] px-4 py-2.5 bg-surface-container-highest border border-primary/40 text-on-surface rounded-xl text-xs font-medium shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-3 max-w-[92vw]"
+      role="status"
+    >
+      <span
+        id="toastIcon"
+        class="material-symbols-outlined text-[18px] shrink-0 text-primary"
+        >check_circle</span
+      >
+      <span id="toastMsg"></span>
+      <button
+        id="toastAction"
+        type="button"
+        class="hidden font-mono font-bold uppercase text-primary"
+      ></button>
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav
+      id="nav"
+      class="lg:hidden fixed bottom-0 inset-x-0 z-50 pb-safe pointer-events-none"
+    ></nav>
+
+    <script src="js/utils.js"></script>
+    <script src="js/locales/ms.js"></script>
+    <script src="js/locales/en.js"></script>
+    <script src="js/locales/zh.js"></script>
+    <script src="js/locales/ta.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/toast.js"></script>
+    <script src="js/views/planner.js"></script>
+    <script src="js/views/budget.js"></script>
+    <script src="js/views/overview.js"></script>
+    <script src="js/views/stats.js"></script>
+    <script src="js/views/settings.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/actions.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
